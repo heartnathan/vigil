@@ -1,0 +1,63 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+  packages: write
+jobs:
+  agent:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, name: vigil-agent-linux-amd64 }
+          - { os: ubuntu-latest, target: aarch64-unknown-linux-musl, name: vigil-agent-linux-arm64 }
+          - { os: ubuntu-latest, target: armv7-unknown-linux-musleabihf, name: vigil-agent-linux-armv7 }
+          - { os: macos-latest, target: aarch64-apple-darwin, name: vigil-agent-darwin-arm64 }
+          - { os: macos-latest, target: x86_64-apple-darwin, name: vigil-agent-darwin-amd64 }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, name: vigil-agent-windows-amd64.exe }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "${{ matrix.target }}" }
+      - name: Install cross (Linux)
+        if: runner.os == 'Linux'
+        run: cargo install cross --locked
+      - name: Build
+        working-directory: agent
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Linux" ]; then cross build --release --target ${{ matrix.target }}; else cargo build --release --target ${{ matrix.target }}; fi
+          mkdir -p ../dist
+          f=target/${{ matrix.target }}/release/vigil-agent; [ -f "$f.exe" ] && f="$f.exe"
+          cp "$f" ../dist/${{ matrix.name }}
+      - uses: softprops/action-gh-release@v2
+        with: { files: "dist/*" }
+  prober:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.23" }
+      - working-directory: prober
+        run: |
+          mkdir -p ../dist
+          for t in linux/amd64 linux/arm64 linux/arm darwin/amd64 darwin/arm64 windows/amd64; do
+            os=${t%/*}; arch=${t#*/}; n=vigil-prober-$os-$([ $arch = arm ] && echo armv7 || echo $arch); [ $os = windows ] && n=$n.exe
+            GOOS=$os GOARCH=$arch GOARM=7 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ../dist/$n .
+          done
+      - uses: softprops/action-gh-release@v2
+        with: { files: "dist/*" }
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: docker/build-push-action@v6
+        with: { context: agent, platforms: "linux/amd64,linux/arm64", push: true, tags: "ghcr.io/${{ github.repository_owner }}/vigil-agent:latest" }
+      - uses: docker/build-push-action@v6
+        with: { context: prober, platforms: "linux/amd64,linux/arm64", push: true, tags: "ghcr.io/${{ github.repository_owner }}/vigil-prober:latest" }

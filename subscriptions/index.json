@@ -1,0 +1,20 @@
+{
+  "name": "Vigil official subscriptions",
+  "version": 1,
+  "homepage": "https://github.com/heartnathan/vigil/tree/main/subscriptions",
+  "templates": [
+    { "id": "uptime-kuma", "name": "Uptime Kuma status page", "kind": "uptime-kuma", "url_hint": "https://status.example.com/status/<slug>", "description": "Any public Uptime Kuma status page." },
+    { "id": "vigil", "name": "Vigil status page", "kind": "vigil", "url_hint": "https://status.example.com  (or .../ai for its AI model page)", "description": "Another Vigil instance: monitors, or its AI model page." },
+    { "id": "statuspage", "name": "Atlassian Statuspage / compatible", "kind": "statuspage", "url_hint": "https://status.example.com", "description": "Statuspage.io and pages that serve /api/v2/summary.json (incident.io and others)." },
+    { "id": "json", "name": "Plain JSON", "kind": "json", "url_hint": "https://example.com/health.json", "description": "Any JSON endpoint. Edit the descriptor to map fields.",
+      "descriptor": { "items": "$.services", "key": "id", "name": "name", "status": "status", "latency": "latency_ms", "status_map": { "ok": 1, "up": 1, "degraded": 4, "down": 0 } } },
+
+    { "id": "openai", "name": "OpenAI", "kind": "statuspage", "url": "https://status.openai.com", "page": "ai", "description": "OpenAI API, ChatGPT and related components." },
+    { "id": "claude", "name": "Anthropic Claude", "kind": "statuspage", "url": "https://status.claude.com", "page": "ai", "description": "Claude API, claude.ai and Claude Code." },
+    { "id": "github", "name": "GitHub", "kind": "statuspage", "url": "https://www.githubstatus.com", "description": "Git operations, Actions, Pages, Copilot…" },
+    { "id": "discord", "name": "Discord", "kind": "statuspage", "url": "https://discordstatus.com" },
+    { "id": "cloudflare", "name": "Cloudflare (core)", "kind": "statuspage", "url": "https://www.cloudflarestatus.com",
+      "include": "Cloudflare Workers,Workers KV,D1,Durable Objects,Cloudflare Pages,DNS Root Servers,Authoritative DNS,CDN/Cache,Dashboard,API",
+      "description": "Cloudflare publishes ~500 components; this template keeps the core ones. Edit 'Only components' to change." }
+  ]
+}

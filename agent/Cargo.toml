@@ -1,0 +1,19 @@
+[package]
+name = "vigil-agent"
+version = "0.1.0"
+edition = "2021"
+description = "Small host agent for Vigil: CPU, memory, disk, load and network, plus internal checks."
+license = "MIT"
+
+[dependencies]
+sysinfo = { version = "0.32", default-features = false, features = ["system", "disk", "network"] }
+ureq = { version = "2.10", default-features = false, features = ["tls", "json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

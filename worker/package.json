@@ -1,0 +1,19 @@
+{
+  "name": "vigil-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init": "wrangler d1 migrations apply vigil --remote",
+    "db:init:local": "wrangler d1 migrations apply vigil --local",
+    "typecheck": "tsc --noEmit",
+    "test": "bash test/smoke.sh"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241205.0",
+    "typescript": "^5.6.3",
+    "wrangler": "^4.0.0"
+  }
+}

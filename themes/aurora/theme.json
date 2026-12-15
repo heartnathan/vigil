@@ -1,0 +1,14 @@
+{
+  "id": "aurora",
+  "name": "Aurora",
+  "version": "1.0.0",
+  "author": "Vigil",
+  "bars": 60,
+  "vars": {
+    "--bg": "#f3f6fb", "--fg": "#0b1324", "--muted": "#5b6b86", "--card": "rgba(255,255,255,.75)",
+    "--border": "#dbe3f0", "--accent": "#6d28d9", "--radius": "18px",
+    "--up": "#10b981", "--down": "#ef4444", "--degraded": "#f59e0b", "--maint": "#3b82f6"
+  },
+  "dark_vars": { "--bg": "#070a14", "--fg": "#e6ebf5", "--muted": "#8a97b1", "--card": "rgba(17,24,39,.7)", "--border": "#1f2937", "--accent": "#a78bfa" },
+  "css": "body{background-image:radial-gradient(1200px 500px at 10% -10%,rgba(109,40,217,.18),transparent),radial-gradient(900px 400px at 90% -20%,rgba(16,185,129,.16),transparent)}.card,.srv{backdrop-filter:blur(8px)}.hero{box-shadow:0 10px 30px rgba(0,0,0,.12)}"
+}

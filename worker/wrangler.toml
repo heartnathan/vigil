@@ -1,0 +1,42 @@
+name = "vigil"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+# One cron, every minute. The scheduler decides what is actually due,
+# so the free plan's cron-trigger limit is never an issue.
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vigil"
+database_id = "REPLACE_WITH_YOUR_D1_ID"
+migrations_dir = "migrations"
+
+[vars]
+# Max checks run inside one cron invocation. Free plan allows 50 subrequests
+# per invocation; keep headroom for notifications and D1.
+MAX_CHECKS_PER_TICK = "35"
+# Raw batched beats kept this many hours (rollups keep 90 days).
+BEATS_RETENTION_H = "36"
+AGENT_METRICS_RETENTION_H = "48"
+DEFAULT_LANG = "en"
+OFFICIAL_REPO = "https://raw.githubusercontent.com/heartnathan/vigil/main/subscriptions/index.json"
+
+# Secrets (wrangler secret put ...):
+#   ADMIN_PASSWORD   admin console password
+#   SECRET_KEY       32+ random chars; signs sessions and encrypts API keys/tokens
+
+# The admin console is a single HTML file bundled as text.
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+# Optional: lets one cron tick fan out extra checks to fresh invocations
+# (each with its own CPU/subrequest budget) when you have many monitors.
+[[services]]
+binding = "SELF"
+service = "vigil"
